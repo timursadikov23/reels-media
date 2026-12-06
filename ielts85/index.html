@@ -384,6 +384,7 @@ V.today={
   const gap=['L','R','W','S'].map(k=>{const v=lt[k]; const need=v==null?null:+(tg[k]-v).toFixed(1); return `<div class="cell"><div class="k" style="color:var(--${k})">${k}</div><div class="v">${fx(v)}</div><div class="s ${need>0?'up':need!=null?'okc':''}">${need==null?'нет данных':need>0?'+'+need.toFixed(1)+' до '+tg[k]:'цель ✓'}</div></div>`;}).join('');
   const have=['L','R','W','S'].every(k=>lt[k]!=null);
   $('#tdyn').innerHTML=`
+  <section class="card" style="border:2px solid var(--ink)"><h2>Кабинет переехал в Claude</h2><p class="mute">Тесты Cambridge и mini-ielts, проверка Writing и разборы Speaking теперь в новом кабинете. Если вёл здесь данные — «Настройки» → «Экспорт» и вставь в новом кабинете.</p><a class="btn y" href="https://claude.ai/artifact/MDhsvaya2aPtwaEWkLSteN" target="_blank" rel="noopener">Открыть новый кабинет ↗</a></section>
   <section class="card hero">
     <div class="row"><div><small>до экзамена</small><div class="big num">${Math.max(0,dLeft)}</div><small>${plural(dLeft,'день','дня','дней')} · ${fmtD(st.examDate,{day:'numeric',month:'long',year:'numeric'})}</small></div>
     <div style="text-align:right"><small>цель</small><div class="num" style="font-size:30px;font-weight:700">${overallBand([st.tL,st.tR,st.tW,st.tS]).toFixed(1)}</div><small>L${st.tL} R${st.tR} W${st.tW} S${st.tS}</small></div></div>
@@ -691,7 +692,8 @@ V.speak={
 
 /* ---------- SETTINGS ---------- */
 V.set={
- build:()=>{const st=settings();return `<section class="card"><h2>Экзамен и цели</h2>
+ build:()=>{const st=settings();return `<section class="card"><h2>Экспорт данных</h2><p class="mute">Скопируй и вставь в новом кабинете: «Настройки» → «Перенос данных из Telegram-приложения».</p><button class="btn y" id="sExp">Скопировать экспорт</button><textarea id="sExpT" rows="4" style="margin-top:10px" readonly></textarea></section>
+  <section class="card"><h2>Экзамен и цели</h2>
   <div class="row2"><div><label>Дата экзамена</label><input type="date" id="sE" value="${st.examDate}"></div><div><label>Старт плана</label><input type="date" id="sSt" value="${st.start}"></div></div>
   <label>Модуль</label><select id="sMod"><option ${st.module==='Academic'?'selected':''}>Academic</option><option value="General" ${st.module==='General'?'selected':''}>General Training</option></select>
   <h3>Цель по секциям</h3>
@@ -703,6 +705,7 @@ V.set={
  init(){
   const ov=()=>{const v=['L','R','W','S'].map(k=>+$('#t'+k).value);$('#sOv').innerHTML=v.some(isNaN)?'':`Overall по этим целям: <b class="num">${overallBand(v).toFixed(1)}</b> (среднее ${(v.reduce((a,b)=>a+b,0)/4).toFixed(3)})`;};
   ['L','R','W','S'].forEach(k=>$('#t'+k).onchange=ov);ov();
+  $('#sExp').onclick=()=>{const t=JSON.stringify(S);$('#sExpT').value=t;$('#sExpT').select();copyText(t);toast('Скопировано: '+t.length+' символов');};
   $('#sSave').onclick=()=>{const e=$('#sE').value,s=$('#sSt').value;if(!e||!s||s>=e){toast('Проверь даты');return;}
    const o={examDate:e,start:s,module:$('#sMod').value==='General'?'General':'Academic'};['L','R','W','S'].forEach(k=>o['t'+k]=+$('#t'+k).value||DEF['t'+k]);
    put('ielts_meta','settings',o);toast('Сохранено');};
