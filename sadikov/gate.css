@@ -6,10 +6,10 @@
 html,body{margin:0;height:100%;background:#fff;color:#1D1B2E;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 #gate{position:fixed;inset:0;z-index:100;background:#fff;display:flex;gap:32px;padding:max(32px,env(safe-area-inset-top)) 32px 32px;box-sizing:border-box;opacity:0;transition:opacity .4s}
 .ask #gate{opacity:1}#gate.bye{opacity:0;pointer-events:none}
-.art{flex:1 1 50%;border-radius:32px;background:#FFE3D6;position:relative;overflow:hidden}
+.art{flex:1 1 50%;border-radius:32px;background:#FFE3D6;position:relative;overflow:hidden;container-type:inline-size}
 .ask .art{animation:gr .8s cubic-bezier(.2,.8,.2,1)}
 @keyframes gr{from{clip-path:inset(12% round 60px);transform:scale(1.08)}}
-.art b{position:absolute;left:8%;bottom:6%;font-size:min(26vw,300px);line-height:.8;letter-spacing:-.05em;font-weight:800;color:#D43B00}
+.art b{position:absolute;left:8%;bottom:6%;font-size:23cqw;line-height:.8;letter-spacing:-.05em;font-weight:800;color:#D43B00}
 .art i{position:absolute;border-radius:24px;background:#fff}
 .art i:nth-child(1){right:-6%;top:10%;width:62%;height:15%}.art i:nth-child(2){right:-14%;top:29%;width:58%;height:11%;background:#FFB594}.art i:nth-child(3){right:-4%;top:44%;width:40%;height:11%;background:#FFCDB6}.art i:nth-child(4){left:8%;top:10%;width:20%;height:15%;background:#D43B00}.art i:nth-child(5){left:8%;top:29%;width:34%;height:11%;background:#fff}
 .ask .art i{animation:fl .7s cubic-bezier(.2,.8,.2,1) backwards}.art i:nth-child(2){animation-delay:.12s!important}.art i:nth-child(3){animation-delay:.2s!important}.art i:nth-child(4){animation-delay:.06s!important}.art i:nth-child(5){animation-delay:.16s!important}
@@ -32,5 +32,5 @@ button:focus-visible{outline:3px solid #1D1B2E;outline-offset:2px}
 @media (max-height:560px) and (min-width:560px){.art{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .lg{font-size:26px!important;letter-spacing:-.03em!important;color:#D43B00}
-.art b{font-size:min(15vw,230px)!important;left:7%;bottom:7%}@media (max-width:820px){.art b{font-size:92px!important}}
+.art b{font-size:23cqw!important;left:7%;bottom:7%}@media (max-width:820px){.art b{font-size:22cqw!important}}
 @media (max-width:820px){.art b{bottom:14%!important}}@media (max-height:560px) and (min-width:560px){.art{display:block!important}}
