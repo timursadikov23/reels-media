@@ -21,6 +21,14 @@ async function room(key){const h=new Uint8Array(await crypto.subtle.digest("SHA-
  const aes=await crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:E.encode("in2"),info:E.encode("live")},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
  return {t:"in2/"+[...h].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,28),aes}}
 return {Conn,room,rid,URLS}})();
+/* прямой канал учитель → ученик (WebRTC): слайд идёт без посредника; если сеть не даёт, остаётся доставка через сервер */
+const RTC=(()=>{const CFG={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun.cloudflare.com:3478"]}]},E=new TextEncoder(),D=new TextDecoder(),SZ=15000;
+const seal=async(k,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,E.encode(JSON.stringify(o)))),m=new Uint8Array(12+c.length);m.set(iv);m.set(c,12);return m};
+const open=async(k,b)=>JSON.parse(D.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},k,b.slice(12))));
+const gathered=pc=>new Promise(r=>{if(pc.iceGatheringState==="complete")return r();const t=setTimeout(r,900);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r()}})});
+let q=0;const send=(dc,b)=>{q=(q+1)&255;const n=Math.ceil(b.length/SZ);for(let i=0;i<n;i++){const p=b.subarray(i*SZ,(i+1)*SZ),f=new Uint8Array(3+p.length);f[0]=q;f[1]=i;f[2]=n;f.set(p,3);dc.send(f)}};
+const join=cb=>{let id=-1,ps=[];return d=>{const f=new Uint8Array(d);if(f[0]!==id||f[1]===0){id=f[0];ps=[]}ps[f[1]]=f.subarray(3);if(ps.filter(Boolean).length<f[2])return;let n=0;for(const p of ps)n+=p.length;const o=new Uint8Array(n);let k=0;for(const p of ps){o.set(p,k);k+=p.length}ps=[];cb(o)}};
+return {CFG,seal,open,gathered,send,join,can:typeof RTCPeerConnection==="function"}})();
 /* телефон: короткая широкая таблица поворачивается столбцами вниз, остальные чуть уменьшаются, чтобы влезть */
 function TABFIT(root,nar){root.querySelectorAll("table").forEach(t=>{t.classList.remove("tpz");t.style.zoom="";if(!nar)return;const tr=[...t.rows],n=Math.max(...tr.map(r=>r.cells.length)),pc=getComputedStyle(t.parentElement),box=t.parentElement.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight);if(!box||t.scrollWidth<=box+2)return;
  if(tr.length<=3&&n>=4&&tr.every(r=>r.cells.length===n&&[...r.cells].every(c=>c.colSpan<2&&c.rowSpan<2))){t.style.setProperty("--n",n);t.classList.add("tpz");if(t.scrollWidth<=box+2)return}

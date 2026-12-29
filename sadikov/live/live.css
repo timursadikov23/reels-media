@@ -968,3 +968,6 @@ html,body{margin:0;height:100%;background:#fff;color:#1D1B2E;font-family:var(--f
 .lv .rv:not(.show) .ans::after{content:none!important}
 .lv .ans:empty{min-height:1.3em;vertical-align:middle;display:inline-block}.lv .gwf,.lv .gwx{display:none!important}
 .wb b{width:auto!important;height:auto!important;background:none!important;color:var(--o)!important;font-size:64px!important;letter-spacing:-.04em}
+
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%}body *{touch-action:pan-x pan-y}
+.sl.on{animation-duration:.22s!important}.sl.on .a{animation-duration:.25s!important;animation-delay:calc(var(--i,0)*12ms)!important}
