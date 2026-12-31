@@ -18,7 +18,7 @@ try{if(me)priv=await QZ.unjwk(me.k)}catch(e){me=null}
 if(!me){const kp=await QZ.gen();priv=kp.privateKey;me={k:await QZ.jwk(priv),p:QZ.b64(await QZ.raw(kp.publicKey)),n:"",c:-1,in:0,at:Date.now()};lsSet(SK,me)}
 try{for(let i=localStorage.length;i--;){const k=localStorage.key(i);if(k&&k.startsWith("in2q:")&&k!==SK){const o=lsGet(k,{});if(!o.at||Date.now()-o.at>864e5)localStorage.removeItem(k)}}}catch(e){}
 const pub=QZ.ub(me.p),pid=await QZ.pid(pub);
-let C=null,sk=null,hkb="",seen=0,cs=[],my={in:0,n:me.n,c:me.c,t:-1,s:0},res=null,fin=null,ans=null,dl=0,dq="",q0=0,edit=false,kicked=false,jt=0,jl=0,hb=0,shown="",pick=me.c,T0=Date.now(),q=Promise.resolve();
+let C=null,sk=null,hkb="",seen=0,cs=[],my={in:0,n:me.n,c:me.c,t:-1,s:0},res=null,fin=null,ans=null,dl=0,dq="",q0=0,edit=false,kicked=false,jt=0,jl=0,hb=0,gone=0,sil=0,tk0=0,shown="",pick=me.c,T0=Date.now(),q=Promise.resolve();
 const save=()=>{me.at=Date.now();lsSet(SK,me)};
 const img=(c,alt)=>CH[c]?`<img src="ch/${CH[c][0]}.webp" alt="${alt?esc(CH[c][1]):""}" draggable="false">`:"";
 const face=(c,n)=>CH[c]?img(c):esc((n||"?").trim().charAt(0).toUpperCase());
@@ -27,9 +27,10 @@ const net=()=>cs.some(c=>c.ok());
 const send=async o=>{if(!sk)return;try{const c=await QZ.seal(sk,o),m=new Uint8Array(65+c.length);m.set(pub);m.set(c,65);cs.forEach(x=>x.pub(R.t+"/j",m,false))}catch(e){}};
 async function onS(b){if(b.length<80)return;const m=b.slice(64);if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},vk,b.slice(0,64),m))return;
  let o;try{o=JSON.parse(D.decode(fflate.gunzipSync(new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:m.slice(0,12)},R.aes,m.slice(12))))))}catch(e){return}
+ if(o.bye){gone=1;sil=0;if(!C)C={ph:"closed",e:0,v:0};return draw()}
  if(C&&(o.e<C.e||o.e===C.e&&o.v<C.v))return;
  if(o.hk!==hkb){try{sk=await QZ.shared(priv,await QZ.imp(QZ.ub(o.hk)));hkb=o.hk}catch(e){return}if(me.in){jt=Date.now();jl=0}}
- seen=Date.now();
+ seen=Date.now();sil=0;gone=0;
  if(o.ph==="q"){const k=o.e+":"+o.qi,d=Date.now()+o.left;if(k!==dq){dq=k;dl=d;q0=Date.now()-(o.dur-o.left)}else if(d<dl)dl=d}
  if(o.ph==="lobby"&&C&&C.ph!=="lobby"){res=null;fin=null;ans=null;my.s=0;my.t=-1}
  C=o;draw()}
@@ -46,11 +47,12 @@ const got=(t,b)=>{q=q.then(()=>t.endsWith("/s")?onS(b):onU(b)).catch(()=>{})};
 const head=(h,p,cls)=>`<header class="hd ${cls||""}"><div class="tp"><span class="wm">${esc(NM)}</span><span class="lv" id="lv"><i></i><span></span></span></div><span class="kk">Quiz · ${esc(C.ttl||"")}</span><h1>${h}</h1>${p?`<p>${p}</p>`:""}</header>`;
 function join(){const tk=new Set((C.av||[]).filter(c=>c!==my.c||!my.in));if(pick<0||tk.has(pick)&&!(my.in&&pick===my.c)){const fr=CH.map((_,i)=>i).filter(i=>!tk.has(i));pick=fr.length?fr[Math.floor(Math.random()*fr.length)]:Math.floor(Math.random()*CH.length)}
  const run=C.ph!=="lobby";
- A.innerHTML=`<section class="jn" style="display:flex;flex-direction:column;flex:1">${head("What’s your name?",run?"The game is on. Join now!":"")}<div class="av" id="av">${face(pick,me.n)}</div>
+ A.innerHTML=`<section class="jn">${head("What’s your name?",run?"The game is on. Join now!":"")}<div class="av" id="av">${face(pick,me.n)}</div>
  <form class="bd" id="jf" autocomplete="off"><div class="lb"><label for="nm">Your name</label><span id="cn">${me.n.length} / 14</span></div><input class="in" id="nm" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Write here" value="${esc(me.n)}">
- <p class="tmh"><span>Choose your hero</span><span id="hn">${esc(CH[pick]?CH[pick][1]:"")}</span></p><div class="chs" id="chs">${CH.map((c,i)=>`<button type="button" data-c="${i}" class="${i===pick?"on":""}${tk.has(i)?" tk":""}"${tk.has(i)?" disabled":""} aria-label="${esc(c[1])}" aria-pressed="${i===pick}">${img(i)}</button>`).join("")}</div>
+ <p class="tmh"><span>Choose your hero</span><span id="hn">${esc(CH[pick]?CH[pick][1]:"")}</span></p><div class="chw"><div class="chs" id="chs">${CH.map((c,i)=>`<button type="button" data-c="${i}" class="${i===pick?"on":""}${tk.has(i)?" tk":""}"${tk.has(i)?" disabled":""} aria-label="${esc(c[1])}" aria-pressed="${i===pick}">${img(i)}</button>`).join("")}</div></div>
  <p class="er" id="er" hidden></p><div class="bar"><button class="go" id="go" ${me.n.trim()?"":"disabled"}>${my.in?"Save":"Join the game"}${ic("arrow")}</button></div></form></section>`;
- const nm=$("#nm"),go=$("#go");
+ const nm=$("#nm"),go=$("#go");{const on=$("#chs .on");if(on)on.scrollIntoView({block:"center"})}
+ nm.onblur=()=>setTimeout(()=>scrollTo(0,0),60);$("#chs").addEventListener("pointerdown",()=>nm.blur());
  nm.oninput=()=>{$("#cn").textContent=nm.value.length+" / 14";go.disabled=!nm.value.trim()};
  $("#chs").onclick=e=>{const b=e.target.closest("[data-c]");if(!b||b.disabled)return;pick=+b.dataset.c;$("#chs").querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});const a=$("#av");a.innerHTML=face(pick,nm.value);a.classList.remove("ch");void a.offsetWidth;a.classList.add("ch");$("#hn").textContent=CH[pick][1]};
  $("#jf").onsubmit=e=>{e.preventDefault();const n=nm.value.replace(/\s+/g," ").trim().slice(0,14);if(!n)return;me.n=n;me.c=pick;save();jt=Date.now();jl=0;go.disabled=true;go.firstChild.textContent="Joining… ";nm.blur();tick()}}
@@ -77,16 +79,16 @@ function quest(){const Q=C.q,rev=C.ph==="rev",P=QZ.perm(pid+":"+C.e+":"+C.qi,Q.o
  A.innerHTML=`<section class="q">${top()}<div class="qc"><div class="qt">${ic("pen")}<span>${esc(Q.t||"Choose the correct option")}</span>${rev?"":`<span class="tmr" id="tm">${ic("clock")}<span></span></span>`}</div><p class="qx" style="--fs:${fs}px">${txt}</p>${rev?"":'<div class="tb"><i id="tb"></i></div>'}</div><div class="as ${g4?"g4":"rw"}${rev||A0||late?" r":""}" id="as" style="--af:${af}px">${tiles}</div>${foot}</section>`;
  if(!rev&&!A0&&!late)$("#as").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||b.disabled||ans&&ans.qi===C.qi)return;ans={qi:C.qi,o:+b.dataset.o,dt:Math.max(0,Date.now()-q0),at:Date.now(),got:0};send({a:"ans",qi:ans.qi,o:ans.o,dt:ans.dt});try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}shown="";draw()};
  clock()}
-function clock(){const t=$("#tm"),b=$("#tb");if(!t||!C||C.ph!=="q")return;const l=Math.max(0,dl-Date.now()),s=Math.ceil(l/1000);t.lastElementChild.textContent="0:"+String(s).padStart(2,"0");t.classList.toggle("low",s<=5&&!(ans&&ans.qi===C.qi));if(b)b.style.transform=`scaleX(${Math.min(1,l/C.dur)})`;if(!l&&!(ans&&ans.qi===C.qi)&&!$(".rs")){shown="";draw()}}
+function clock(){const t=$("#tm"),b=$("#tb");if(!t||!C||C.ph!=="q")return;const l=Math.max(0,dl-Date.now()),s=Math.ceil(l/1000);t.lastElementChild.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");t.classList.toggle("low",s<=5&&!(ans&&ans.qi===C.qi));if(b)b.style.transform=`scaleX(${Math.min(1,l/C.dur)})`;if(!l&&!(ans&&ans.qi===C.qi)&&!$(".rs")){shown="";draw()}}
 function end(){const f=fin;A.innerHTML=`<section class="fin" style="display:flex;flex-direction:column;flex:1">${head(f?`Well done, ${esc(my.n)}!`:"Game over")}<div class="big">${face(my.c,my.n)}</div><div class="bd">${f?`<p class="plc">${QZ.ord(f.pl)} place</p><h2>${f.of>1?`of ${f.of} players`:""}</h2>${C.md==="team"&&f.t>=0?`<p class="tmw" style="--tc:${TC[f.t]}">${TN[f.t]}: ${QZ.ord(f.tp)} place</p>`:""}<div class="fst"><div><small>Points</small><strong>${f.s}</strong></div><div><small>Correct</small><strong>${f.cor} / ${f.qn}</strong></div></div><p class="sub">Look at the board.</p>`:`<h2 style="margin-top:20px">The game is over</h2><div class="dots"><i></i><i></i><i></i></div>`}</div></section>`}
 function draw(){if(!C)return;let s,k;
- if(C.ph==="closed"){s="closed";k=s}else if(kicked){s="kick";k=s}else if(!my.in||edit){s="join";k="join|"+(C.ph==="lobby")}
+ if(C.ph==="closed"||gone){s="closed";k=s}else if(kicked){s="kick";k=s}else if(!my.in||edit){s="join";k="join|"+(C.ph==="lobby")}
  else if(C.ph==="lobby"){s="lobby";k="lobby|"+C.n+"|"+my.n+"|"+my.c+"|"+(C.av||[]).slice(-5)}
  else if(C.ph==="teams"){s="teams";k="teams|"+my.t}else if(C.ph==="pre"){s="pre";k="pre|"+C.qi}
  else if(C.ph==="q"||C.ph==="rev"){s="q";k=C.ph+"|"+C.qi+"|"+(ans&&ans.qi===C.qi?ans.o:-1)+"|"+(res&&res.qi===C.qi?1:0)+"|"+(C.ph==="q"&&Date.now()>dl+200)}
  else{s="end";k="end|"+(fin?fin.pl+"|"+fin.s:0)}
  if(k!==shown){shown=k;
-  if(s==="closed")msg("The game is over","Thank you for playing!");
+  if(s==="closed"){msg("The game is closed","The teacher closed the game. Thank you for playing!");if(C.ph==="closed"&&C.e){me.in=0;my.in=0;save();setTimeout(()=>{if(C.ph==="closed"){cs.forEach(c=>c.stop());cs=[]}},4000)}}
   else if(s==="kick"){A.innerHTML=`<div class="msg"><div><b>${esc(NM)}</b><h1>Write your real name</h1><p>The teacher removed your name.</p><button class="go" id="ag" style="margin-top:24px">Try again${ic("arrow")}</button></div></div>`;$("#ag").onclick=()=>{kicked=false;shown="";draw()}}
   else if(s==="join")join();else if(s==="lobby")lobby();
   else if(s==="teams")my.t>=0?full(TC[my.t],`<small>You are in</small><div class="big">${face(my.c,my.n)}</div><h1>${TN[my.t]}</h1><p>Play for your team. Every answer counts.</p>`):lobby();
@@ -97,7 +99,8 @@ function draw(){if(!C)return;let s,k;
 function paint(){const l=$("#lv");if(l){const ok=net()&&Date.now()-seen<9000;l.classList.toggle("off",!ok);l.lastElementChild.textContent=ok?"Connected":net()?"Waiting":"No internet"}
  if(!C){if(Date.now()-T0>2500)msg(net()?"Waiting for the teacher":"Connecting…",net()?(Date.now()-T0>12000?"The game is not open yet. Scan the code again when the teacher shows it.":"The game opens here by itself."):"Check your internet.")}
  const er=$("#er");if(er&&jt&&Date.now()-jt>7000){er.hidden=false;er.textContent=net()?"No answer from the board yet. Wait a little.":"No internet. Check your connection."}}
-function tick(){const n=Date.now();
+function tick(){const n=Date.now(),d=n-tk0;tk0=n;if(C&&C.ph!=="closed"&&!gone){if(net()&&d<2500)sil+=d;else if(d>=2500)sil=0;if(sil>15000){gone=1;draw()}}
+ if(gone||C&&C.ph==="closed")return;
  if(jt&&sk&&n-jl>1300){jl=n;send({a:"join",n:me.n,c:me.c})}
  if(ans&&!ans.got&&C&&C.ph==="q"&&C.qi===ans.qi&&n-ans.at>1200){ans.at=n;send({a:"ans",qi:ans.qi,o:ans.o,dt:ans.dt})}
  if(my.in&&sk&&n-hb>4000){hb=n;send({a:"here",r:res?res.qi:-1,f:fin?1:0})}
